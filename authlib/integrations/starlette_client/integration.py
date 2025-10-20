@@ -21,16 +21,8 @@ class StartletteIntegration(FrameworkIntegration):
 
     @staticmethod
     def load_config(oauth, name, params):
-        if not oauth.config:
-            return {}
-
-        rv = {}
-        for k in params:
-            conf_key = '{}_{}'.format(name, k).upper()
-            v = oauth.config.get(conf_key, default=None)
-            if v is not None:
-                rv[k] = v
-        return rv
+        """TODO: Implement this function"""
+        return StarletteRemoteApp(oauth, name, **params)
 
 
 class StarletteRemoteApp(AsyncRemoteApp):
