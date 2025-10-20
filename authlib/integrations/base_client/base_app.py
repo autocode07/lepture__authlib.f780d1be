@@ -55,36 +55,46 @@ class BaseApp(object):
     """
     OAUTH_APP_CONFIG = None
 
-    def __init__(
-            self, framework, name=None, fetch_token=None, update_token=None,
-            client_id=None, client_secret=None,
-            request_token_url=None, request_token_params=None,
-            access_token_url=None, access_token_params=None,
-            authorize_url=None, authorize_params=None,
-            api_base_url=None, client_kwargs=None, server_metadata_url=None,
-            compliance_fix=None, client_auth_methods=None, user_agent=None, **kwargs):
-
+    def __init__(self, framework, name=None, fetch_token=None, update_token=
+        None, client_id=None, client_secret=None, request_token_url=None,
+        request_token_params=None, access_token_url=None, access_token_params=
+        None, authorize_url=None, authorize_params=None, api_base_url=None,
+        client_kwargs=None, server_metadata_url=None, compliance_fix=None,
+        client_auth_methods=None, user_agent=None, **kwargs):
+        """TODO: Implement this function"""
         self.framework = framework
         self.name = name
+        self.fetch_token = fetch_token
+        self.update_token = update_token
         self.client_id = client_id
         self.client_secret = client_secret
         self.request_token_url = request_token_url
-        self.request_token_params = request_token_params
+        self.request_token_params = request_token_params or {}
         self.access_token_url = access_token_url
-        self.access_token_params = access_token_params
+        self.access_token_params = access_token_params or {}
         self.authorize_url = authorize_url
-        self.authorize_params = authorize_params
+        self.authorize_params = authorize_params or {}
         self.api_base_url = api_base_url
         self.client_kwargs = client_kwargs or {}
-
+        self.server_metadata_url = server_metadata_url
         self.compliance_fix = compliance_fix
         self.client_auth_methods = client_auth_methods
-        self._fetch_token = fetch_token
-        self._update_token = update_token
         self._user_agent = user_agent or default_user_agent
-
-        self._server_metadata_url = server_metadata_url
-        self.server_metadata = kwargs
+    
+        # Store any additional server metadata from kwargs
+        for key, value in kwargs.items():
+            setattr(self, key, value)
+    
+        # If server_metadata_url is provided, fetch and update metadata
+        if server_metadata_url:
+            try:
+                metadata = self._fetch_server_metadata(server_metadata_url)
+                for key, value in metadata.items():
+                    if not hasattr(self, key) or getattr(self, key) is None:
+                        setattr(self, key, value)
+            except Exception:
+                # If fetching metadata fails, continue with provided configuration
+                pass
 
     def _on_update_token(self, token, refresh_token=None, access_token=None):
         raise NotImplementedError()
