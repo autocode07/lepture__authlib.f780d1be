@@ -219,45 +219,6 @@ class JsonWebSignature(object):
             return self.serialize_json(header, payload, key)
         return self.serialize_compact(header, payload, key)
 
-    def deserialize(self, s, key, decode=None):
-        """Deserialize JWS Serialization, both compact and JSON format.
-        It will automatically deserialize depending on the given JWS.
-
-        :param s: text of JWS Compact/JSON Serialization
-        :param key: key used to verify the signature
-        :param decode: a function to decode payload data
-        :return: dict
-        :raise: BadSignatureError
-
-        If key is not provided, it will still deserialize the serialization
-        without verification.
-        """
-        if isinstance(s, dict):
-            return self.deserialize_json(s, key, decode)
-
-        s = to_bytes(s)
-        if s.startswith(b'{') and s.endswith(b'}'):
-            return self.deserialize_json(s, key, decode)
-        return self.deserialize_compact(s, key, decode)
-
-    def _prepare_algorithm_key(self, header, payload, key):
-        if 'alg' not in header:
-            raise MissingAlgorithmError()
-
-        alg = header['alg']
-        if self._algorithms and alg not in self._algorithms:
-            raise UnsupportedAlgorithmError()
-        if alg not in self.ALGORITHMS_REGISTRY:
-            raise UnsupportedAlgorithmError()
-
-        algorithm = self.ALGORITHMS_REGISTRY[alg]
-        if callable(key):
-            key = key(header, payload)
-        elif 'jwk' in header:
-            key = header['jwk']
-        key = algorithm.prepare_key(key)
-        return algorithm, key
-
     def _validate_private_headers(self, header):
         # only validate private headers when developers set
         # private headers explicitly
